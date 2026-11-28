@@ -446,34 +446,84 @@ function Painel({ dados, recarregar, aoSair }) {
   }, [atual?.id, recarregar]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- Som e vibração da oferta de corrida (o navegador só libera o som depois de um toque) ----
+  // Toque da chamada (MP3) em repetição durante toda a oferta; se o MP3 não tocar, usa bipes.
+  const somOferta = useRef(null);
   const liberarSom = useCallback(() => {
     try {
       if (!audio.current) audio.current = new (window.AudioContext || window.webkitAudioContext)();
       audio.current.resume?.();
+    } catch {}
+    try {
+      if (!somOferta.current) {
+        const a = new Audio('/sounds/chamada.mp3');
+        a.loop = true;
+        a.preload = 'auto';
+        somOferta.current = a;
+        // Toca mudo e pausa: o navegador passa a permitir o som depois dessa primeira interação.
+        a.muted = true;
+        a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; });
+      }
     } catch {}
   }, []);
   useEffect(() => {
     document.addEventListener('pointerdown', liberarSom, { once: true });
     return () => document.removeEventListener('pointerdown', liberarSom);
   }, [liberarSom]);
-  function tocarOferta() {
+  function bipesDeReserva() {
     try {
       const ctx = audio.current;
-      if (ctx) {
-        [0, 0.35, 0.7].forEach((t) => {
-          const o = ctx.createOscillator();
-          const g = ctx.createGain();
-          o.frequency.value = 880;
-          g.gain.value = 0.25;
-          o.connect(g);
-          g.connect(ctx.destination);
-          o.start(ctx.currentTime + t);
-          o.stop(ctx.currentTime + t + 0.22);
-        });
-      }
-      navigator.vibrate?.([300, 150, 300]);
+      if (!ctx) return;
+      [0, 0.35, 0.7].forEach((t) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.frequency.value = 880;
+        g.gain.value = 0.25;
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(ctx.currentTime + t);
+        o.stop(ctx.currentTime + t + 0.22);
+      });
     } catch {}
   }
+  function tocarOferta() {
+    try {
+      const a = somOferta.current;
+      a.muted = false;
+      a.currentTime = 0;
+      const r = a.play();
+      if (r && r.catch) r.catch(bipesDeReserva);
+    } catch {
+      bipesDeReserva();
+    }
+    // Vibração em ritmo de chamada durante toda a oferta.
+    try {
+      const padrao = [];
+      for (let i = 0; i < SEGUNDOS_OFERTA; i++) padrao.push(600, 400);
+      navigator.vibrate?.(padrao);
+    } catch {}
+  }
+  function pararOferta() {
+    try { somOferta.current?.pause(); if (somOferta.current) somOferta.current.currentTime = 0; } catch {}
+    try { navigator.vibrate?.(0); } catch {}
+  }
+  const [testando, setTestando] = useState(false);
+  function testarSom() {
+    liberarSom();
+    setTestando(true);
+    tocarOferta();
+    setTimeout(() => { pararOferta(); setTestando(false); }, 7000);
+  }
+  // Tela acesa enquanto está online, para a chamada não passar batida com a tela apagada.
+  useEffect(() => {
+    if (!ent.online || !('wakeLock' in navigator)) return undefined;
+    let trava = null;
+    let ativo = true;
+    const pedir = async () => { try { trava = await navigator.wakeLock.request('screen'); } catch {} };
+    pedir();
+    const volta = () => { if (document.visibilityState === 'visible' && ativo) pedir(); };
+    document.addEventListener('visibilitychange', volta);
+    return () => { ativo = false; document.removeEventListener('visibilitychange', volta); trava?.release?.().catch(() => {}); };
+  }, [ent.online]);
 
   // ---- Oferta de corrida em cartão grande, com contagem regressiva ----
   const candidata = ent.online && !(!ent.exclusivo && !ent.aprovado) ? corridas.find((p) => !tratadas.has(p.id)) : null;
@@ -484,6 +534,9 @@ function Painel({ dados, recarregar, aoSair }) {
       tocarOferta();
     } else if (!candidata && oferta) setOferta(null);
   }, [candidata?.id]);
+  // O toque pára assim que a oferta some (aceitou, recusou ou o tempo acabou).
+  useEffect(() => { if (!oferta) pararOferta(); }, [oferta]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => pararOferta, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const responder = useCallback((id, resposta) => {
     setTratadas((prev) => new Set(prev).add(id));
@@ -676,6 +729,13 @@ function Painel({ dados, recarregar, aoSair }) {
                 inscrever={(subscription) => api('/api/push/inscrever', { metodo: 'POST', corpo: { subscription } })}
                 desinscrever={(endpoint) => api('/api/push/inscrever', { metodo: 'DELETE', corpo: { endpoint } })}
               />
+              <div className="ent-bloco">
+                <strong>Som da chamada</strong>
+                <small>Toque para ouvir como será a chamada de corrida. Aumente o volume do celular.</small>
+                <button type="button" className="btn" onClick={testando ? () => { pararOferta(); setTestando(false); } : testarSom}>
+                  <Icone nome="alerta" tam={18} /> {testando ? 'Parar teste' : 'Testar som da chamada'}
+                </button>
+              </div>
               <div className="ent-bloco">
                 <strong>Privacidade</strong>
                 <small>Sua localização só é enviada ao cliente e à loja enquanto você está com um pedido na mão. Fora disso ela fica só no seu aparelho.</small>
