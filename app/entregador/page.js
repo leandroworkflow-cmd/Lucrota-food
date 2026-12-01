@@ -19,7 +19,7 @@ import { SEGUNDOS_OFERTA } from '../../lib/ofertas';
 import { brl } from '../../lib/format';
 import { FORMAS } from '../../lib/pedido';
 import { linkSuporte } from '../../lib/suporte';
-import { coordValida, distanciaM, linkGoogleMaps, linkWaze, textoDistancia, textoTempo } from '../../lib/geo';
+import { coordValida, distanciaM, linkGoogleMaps, linkWaze, rotaOSRM, textoDistancia, textoTempo } from '../../lib/geo';
 import { desbloquearAudio, tocarAlarme, vibrar } from '../../lib/alarme';
 import { supabase } from '../../lib/supabase';
 
@@ -414,6 +414,21 @@ function Painel({ dados, recarregar, aoSair }) {
   // ---- Chegada ao local (como nos apps de corrida): perto da loja/cliente aparece o botão "Cheguei" com som e vibração ----
   const atual = ativas[0] || null;
   const fase = atual ? (atual.status === 'saiu' ? 'cliente' : 'loja') : null;
+  // Destino atual da corrida (loja antes de pegar, cliente depois) e a rota desenhada no mapa.
+  const alvoRota = atual
+    ? fase === 'cliente'
+      ? { lat: Number(atual.destino_lat), lng: Number(atual.destino_lng) }
+      : { lat: Number(atual.dl_lojas?.lat), lng: Number(atual.dl_lojas?.lng) }
+    : null;
+  const alvoOk = Boolean(alvoRota) && Number.isFinite(alvoRota.lat) && Number.isFinite(alvoRota.lng);
+  const [rotaMapa, setRotaMapa] = useState(null);
+  const chaveRota = alvoOk && minhaPos ? `${atual.id}|${fase}|${minhaPos.lat.toFixed(3)}|${minhaPos.lng.toFixed(3)}` : '';
+  useEffect(() => {
+    if (!chaveRota) { setRotaMapa(null); return undefined; }
+    const ctl = new AbortController();
+    rotaOSRM(minhaPos, alvoRota, ctl.signal).then((r) => setRotaMapa({ linha: r.linha, metros: r.metros, segundos: r.segundos })).catch(() => {});
+    return () => ctl.abort();
+  }, [chaveRota]); // eslint-disable-line react-hooks/exhaustive-deps
   const alvoAtual = atual ? (fase === 'cliente' ? { lat: atual.destino_lat, lng: atual.destino_lng } : { lat: atual.dl_lojas?.lat, lng: atual.dl_lojas?.lng }) : null;
   const jaAvisou = atual ? (fase === 'cliente' ? Boolean(atual.chegou_cliente_em) : Boolean(atual.chegou_loja_em)) : true;
   const pontoAtual = posicao || minhaPos;
@@ -583,7 +598,10 @@ function Painel({ dados, recarregar, aoSair }) {
 
   const pontosMapa = [];
   if (minhaPos) pontosMapa.push({ id: 'voce', tipo: 'moto', lat: minhaPos.lat, lng: minhaPos.lng, rotulo: 'Você' });
-  if (ent.online) {
+  if (atual && alvoOk) {
+    pontosMapa.push({ id: `alvo-${atual.id}-${fase}`, tipo: fase === 'cliente' ? 'cliente' : 'loja', lat: alvoRota.lat, lng: alvoRota.lng, rotulo: fase === 'cliente' ? 'Cliente' : atual.dl_lojas?.nome || 'Loja' });
+  }
+  if (ent.online && !atual) {
     corridas.forEach((p) => {
       const l = p.dl_lojas;
       if (l && Number.isFinite(l.lat)) pontosMapa.push({ id: `l-${p.id}`, tipo: 'loja', lat: l.lat, lng: l.lng, rotulo: `${l.nome} · ${brl(p.frete_entregador ?? p.taxa_entrega)}` });
@@ -768,7 +786,7 @@ function Painel({ dados, recarregar, aoSair }) {
       {gaveta}
       {selfie && <SelfieDia aoCancelar={() => setSelfie(false)} aoConcluir={async () => { setSelfie(false); await alternarOnline(); }} />}
       {ofertaUI}
-      <Mapa pontos={pontosMapa} altura={altMapa} rotuloMapa="Mapa com a sua posição e as lojas com corrida" />
+      <Mapa pontos={pontosMapa} linha={rotaMapa?.linha} recentrar altura={altMapa} rotuloMapa="Mapa com a sua posição e as lojas com corrida" />
       <div className="ent-topo">
         <button type="button" className="ent-redondo" aria-label="Abrir menu" onClick={() => setMenu(true)}>
           <Icone nome="menu" />
@@ -803,6 +821,9 @@ function Painel({ dados, recarregar, aoSair }) {
             <span style={{ flex: 1 }}>{pendenciasAbertas[0].texto}</span>
             <button type="button" className="btn btn-pequeno" onClick={() => setTela(pendenciasAbertas[0].tela)}>{pendenciasAbertas[0].acao}</button>
           </div>
+        )}
+        {!aberto && atual && rotaMapa?.metros != null && (
+          <div className="ent-rota-info"><strong>{textoTempo(rotaMapa.segundos)}</strong><span>{textoDistancia(rotaMapa.metros)} até {fase === 'cliente' ? 'o cliente' : 'a loja'}</span></div>
         )}
         {!aberto && !pendenciasAbertas[0] && <div className={ent.online && !precisaDocs ? 'ent-status-linha on' : 'ent-status-linha'}>{textoStatus}</div>}
 

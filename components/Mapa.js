@@ -36,13 +36,14 @@ const EMOJI = { loja: '🏪', cliente: '📍', moto: '🛵', voce: '🔵' };
 // pontos: [{ id, tipo: 'loja'|'cliente'|'moto'|'voce', lat, lng, rotulo }]
 // linha: [[lat, lng], ...] opcional. altura em px.
 // aoClicar(lat, lng): se informado, o mapa deixa marcar um ponto com o toque.
-export default function Mapa({ pontos, linha, altura = 280, aoClicar, rotuloMapa = 'Mapa da entrega' }) {
+export default function Mapa({ pontos, linha, altura = 280, aoClicar, recentrar = false, rotuloMapa = 'Mapa da entrega' }) {
   const caixa = useRef(null);
   const mapa = useRef(null);
   const marcas = useRef(new Map());
   const rota = useRef(null);
   const ajustado = useRef('');
   const clique = useRef(aoClicar);
+  const pontosAtuais = useRef([]);
   const [falhou, setFalhou] = useState(false);
   const [pronto, setPronto] = useState(false);
 
@@ -81,6 +82,7 @@ export default function Mapa({ pontos, linha, altura = 280, aoClicar, rotuloMapa
     const m = mapa.current;
     if (!pronto || !L || !m) return;
 
+    pontosAtuais.current = pontos;
     const ids = new Set();
     for (const p of pontos) {
       if (!Number.isFinite(p.lat) || !Number.isFinite(p.lng)) continue;
@@ -112,7 +114,7 @@ export default function Mapa({ pontos, linha, altura = 280, aoClicar, rotuloMapa
       rota.current = null;
     }
     if (linha && linha.length > 1) {
-      rota.current = L.polyline(linha, { color: '#5a1a9a', weight: 5, opacity: 0.8 }).addTo(m);
+      rota.current = L.polyline(linha, { color: '#5a1a9a', weight: 5, opacity: 0.8, className: 'mapa-rota' }).addTo(m);
     }
 
     // Enquadra o mapa quando muda o conjunto de pontos (não a cada passo da moto).
@@ -130,6 +132,21 @@ export default function Mapa({ pontos, linha, altura = 280, aoClicar, rotuloMapa
       <div className="mapa-falha" role="status">
         Não consegui carregar o mapa agora. As informações da entrega continuam funcionando.
       </div>
+    );
+  }
+  const centralizar = () => {
+    const m = mapa.current;
+    const v = pontosAtuais.current.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng));
+    if (!m || v.length === 0) return;
+    if (v.length === 1) m.setView([v[0].lat, v[0].lng], 16);
+    else m.fitBounds(v.map((p) => [p.lat, p.lng]), { padding: [60, 60], maxZoom: 17 });
+  };
+  if (recentrar) {
+    return (
+      <>
+        <div ref={caixa} className="mapa" style={{ height: altura }} role="img" aria-label={rotuloMapa} />
+        <button type="button" className="mapa-centro" aria-label="Centralizar o mapa" onClick={centralizar}>◎</button>
+      </>
     );
   }
   return <div ref={caixa} className="mapa" style={{ height: altura }} role="img" aria-label={rotuloMapa} />;

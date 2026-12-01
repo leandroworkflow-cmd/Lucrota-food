@@ -2111,3 +2111,11 @@ button.ent-chip { cursor: pointer; }
 .ent-gav .ent-bloco, .ent-gav .cartao { background: #1e2025; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 18px; }
 .ent-gav section > strong { font-size: 18px; }
 .ent-oferta-valor::before { content: 'Ganho da corrida'; display: block; font-size: 13px; font-weight: 600; color: #a3a6ad; letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 6px; }
+
+/* ---- rota e destino da corrida no mapa do entregador ---- */
+.ent-cheia .mapa-rota { stroke: #ffc400; stroke-width: 7px; stroke-opacity: 1; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.9)); }
+.mapa-centro { display: none; }
+.ent-cheia .mapa-centro { display: grid; place-items: center; position: absolute; z-index: 445; right: 14px; bottom: 190px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: #1f2126; color: #fff; font-size: 26px; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55); }
+.ent-rota-info { display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 0 16px 6px; color: #fff; }
+.ent-rota-info strong { font-size: 30px; font-weight: 800; color: #ffc400; }
+.ent-rota-info span { font-size: 15px; color: #a3a6ad; }
