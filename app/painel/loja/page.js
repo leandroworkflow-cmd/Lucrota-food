@@ -167,6 +167,11 @@ export default function MinhaLoja() {
     <>
       <h1 style={{ fontSize: 28 }}>{nova ? 'Cadastre sua loja' : 'Minha loja'}</h1>
       {pedirEmpresa && <RequisitosLoja />}
+      {!nova && !(Number.isFinite(loja.lat) && Number.isFinite(loja.lng)) && (
+        <div className="aviso aviso-erro" role="alert">
+          Marque a localização exata da loja no mapa (botão de buscar pelo endereço) e salve. Sem ela, o frete e a rota do entregador não ficam certos.
+        </div>
+      )}
       {!nova && !loja.cnpj && !dispensada && (
         <div className="aviso aviso-erro" role="status">
           Informe o CNPJ da loja e aceite o termo de parceria para continuar vendendo.

@@ -109,6 +109,31 @@ export default function Cardapio({ loja, produtos, chaveMP }) {
     };
   }, [aberto, usandoSalvo, cartaoEscolhido, chaveMP]);
 
+  // Cotação exata do frete (mesma conta do servidor: rota real, não linha reta). Atualiza quando o endereço ou o GPS mudam.
+  const [cotacao, setCotacao] = useState(null);
+  useEffect(() => {
+    if (!aberto) return undefined;
+    if (!local && cliente.endereco.trim().length < 5) {
+      setCotacao(null);
+      return undefined;
+    }
+    let ativo = true;
+    const t = setTimeout(async () => {
+      try {
+        const r = await fetch('/api/frete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug: loja.slug, lat: local?.lat ?? null, lng: local?.lng ?? null, endereco: cliente.endereco, bairro: cliente.bairro }),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (ativo) setCotacao(r.ok && Number.isFinite(j.cliente) ? { cliente: j.cliente, km: j.km } : null);
+      } catch {
+        if (ativo) setCotacao(null);
+      }
+    }, 700);
+    return () => { ativo = false; clearTimeout(t); };
+  }, [aberto, local, cliente.endereco, cliente.bairro, loja.slug]);
+
   useEffect(() => {
     if (!aberto) return undefined;
     botaoFechar.current?.focus();
@@ -145,8 +170,9 @@ export default function Cardapio({ loja, produtos, chaveMP }) {
   const quantidade = linhas.reduce((s, l) => s + l.qtd, 0);
   const subtotal = round2(linhas.reduce((s, l) => s + Number(l.preco) * l.qtd, 0));
   // Frete por distância. Com o GPS dá para estimar; sem ele mostra o mínimo. O servidor confirma pelo endereço.
-  const estimado = Boolean(local) && Number.isFinite(loja.lat) && Number.isFinite(loja.lng);
-  const taxa = estimado ? calcularFrete(estimativaSemRota({ lat: loja.lat, lng: loja.lng }, local).metros / 1000).cliente : FRETE_MINIMO;
+  const estimadoGps = Boolean(local) && Number.isFinite(loja.lat) && Number.isFinite(loja.lng);
+  const estimado = Boolean(cotacao) || estimadoGps;
+  const taxa = cotacao ? cotacao.cliente : estimadoGps ? calcularFrete(estimativaSemRota({ lat: loja.lat, lng: loja.lng }, local).metros / 1000).cliente : FRETE_MINIMO;
   const total = round2(subtotal + taxa);
   const minimo = Number(loja.pedido_minimo) || 0;
   const faltaMinimo = subtotal < minimo;
@@ -472,7 +498,7 @@ export default function Cardapio({ loja, produtos, chaveMP }) {
               </div>
               <div>
                 <span>Entrega</span>
-                <span>{estimado ? brl(taxa) : `a partir de ${brl(taxa)}`}</span>
+                <span>{estimado ? brl(taxa) : `a partir de ${brl(taxa)}`}{cotacao?.km != null ? ` · ${String(cotacao.km.toFixed(1)).replace('.', ',')} km` : ''}</span>
               </div>
               <div className="total">
                 <span>Total</span>

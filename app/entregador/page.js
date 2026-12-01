@@ -804,7 +804,7 @@ function Painel({ dados, recarregar, aoSair }) {
             <button type="button" className="btn btn-pequeno" onClick={() => setTela(pendenciasAbertas[0].tela)}>{pendenciasAbertas[0].acao}</button>
           </div>
         )}
-        {!aberto && !pendenciasAbertas[0] && <div className="ent-status-linha">{textoStatus}</div>}
+        {!aberto && !pendenciasAbertas[0] && <div className={ent.online && !precisaDocs ? 'ent-status-linha on' : 'ent-status-linha'}>{textoStatus}</div>}
 
         {aberto && (
           <div className="ent-gav-corpo">
@@ -890,7 +890,7 @@ function Painel({ dados, recarregar, aoSair }) {
               {ent.online ? 'Desconectar' : 'Conectar'}
             </button>
           )}
-          <button type="button" className="ent-redondo ent-redondo-g" aria-label="Ganhos e extrato" onClick={() => setTela('ganhos')}><Icone nome="lista" /></button>
+          <button type="button" className="ent-redondo ent-redondo-g" aria-label="Ganhos e extrato" onClick={() => setTela('ganhos')}><Icone nome="lista" />{ent.online && disponiveis.length > 0 && <span className="ent-contador">{disponiveis.length}</span>}</button>
         </div>
       </div>
     </div>

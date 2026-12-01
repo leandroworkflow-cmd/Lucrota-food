@@ -1,8 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { gerarCodigo } from '../../../lib/codigo';
-import { distanciaM, noBrasil } from '../../../lib/geo';
-import { distanciaDeRotaKm, geocodificar } from '../../../lib/geo-servidor';
-import { calcularFrete } from '../../../lib/frete';
+import { cotarFrete } from '../../../lib/frete-servidor';
 import { validarEntradaCartao, mensagemRecusa } from '../../../lib/cartao';
 import { clienteMPDoPerfil, perfilDoCliente } from '../../../lib/conta-servidor';
 import { criarCartao, criarPix, listarCartoes, mpConfigurado, salvarCartaoMP } from '../../../lib/mp-servidor';
@@ -14,6 +12,7 @@ import { clienteServico, usuarioDaRequisicao } from '../../../lib/servidor';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 30;
 
 const erro = (error, status, extra) => Response.json({ error, ...extra }, { status });
 
@@ -58,7 +57,7 @@ export async function POST(request) {
   const slug = String(body?.slug || '');
   const { data: loja, error: eLoja } = await admin
     .from('dl_lojas')
-    .select('id,dono_id,nome,ativa,aberta,pedido_minimo,taxa_entrega,comissao_pct,cidade,lat,lng,aceita_pix_app')
+    .select('id,dono_id,nome,ativa,aberta,pedido_minimo,taxa_entrega,comissao_pct,cidade,endereco,bairro,lat,lng,aceita_pix_app')
     .eq('slug', slug)
     .maybeSingle();
   if (eLoja) return erro('Não consegui enviar o pedido agora.', 502);
@@ -75,24 +74,11 @@ export async function POST(request) {
   const v0 = validarPedido(lojaPedido, produtos, body);
   if (v0.erro) return erro(v0.erro, 400);
 
-  // Onde entregar: GPS do cliente (se mandou e for plausível) ou o endereço digitado.
-  let destino = null;
-  const lat = Number(body?.lat);
-  const lng = Number(body?.lng);
-  const pertoDaLoja = (p) => !(Number.isFinite(loja.lat) && Number.isFinite(loja.lng)) || distanciaM(p, { lat: loja.lat, lng: loja.lng }) < 60000;
-  if (body?.lat != null && noBrasil(lat, lng) && pertoDaLoja({ lat, lng })) destino = { lat, lng };
-  if (!destino) {
-    const g = await geocodificar([v0.pedido.endereco, v0.pedido.bairro, loja.cidade, 'Brasil'].filter(Boolean).join(', '), 2500);
-    if (g && pertoDaLoja(g)) destino = { lat: g.lat, lng: g.lng };
-  }
-
-  // Frete por distância: até 3,5 km R$ 5,90 fixos; acima disso +R$ 1,00 por km (para o entregador). A loja não define mais a taxa.
-  // Sem a localização da loja ou do cliente não dá para medir: cobra a faixa fixa.
-  let distancia = null;
-  if (destino && Number.isFinite(loja.lat) && Number.isFinite(loja.lng)) {
-    distancia = (await distanciaDeRotaKm({ lat: loja.lat, lng: loja.lng }, destino)).km;
-  }
-  const frete = calcularFrete(distancia);
+  // Frete: até 3,5 km R$ 6,00; acima disso R$ 2,00 + R$ 1,20 por km rodado (rota real loja → cliente). A loja não define a taxa.
+  // Mesma conta da cotação mostrada ao cliente (lib/frete-servidor.js).
+  const cot = await cotarFrete(loja, { lat: body?.lat, lng: body?.lng, endereco: v0.pedido.endereco, bairro: v0.pedido.bairro });
+  if (cot.erro) return erro(cot.erro, 422);
+  const { frete, destino } = cot;
   // 2ª passada: o mesmo pedido, agora com a taxa de entrega certa (o total e o troco dependem dela).
   const v = validarPedido({ ...lojaPedido, taxa_entrega: frete.cliente }, produtos, body);
   if (v.erro) return erro(v.erro, 400);
