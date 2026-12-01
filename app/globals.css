@@ -2060,7 +2060,7 @@ button.ent-chip { cursor: pointer; }
 /* ===== Painel do entregador: visual escuro, mapa em tela cheia e botão amarelo (estilo app de motorista) ===== */
 .ent, .ent-cheia, .ent-menu, .ent-oferta-fundo {
   --e-fundo: #101114; --e-folha: #17181c; --e-folha2: #22242a; --e-borda: rgba(255, 255, 255, 0.1);
-  --e-texto: #f4f4f5; --e-suave: #a3a6ad; --e-roxo: #ffc400; --e-claro: #ffd54a; --amarelo: #ffc400;
+  --e-texto: #f4f4f5; --e-suave: #a3a6ad; --e-roxo: #7a2fd0; --e-roxo2: #8f4be6; --e-claro: #c9a8ff; --amarelo: #b78cff;
 }
 /* mapa escurecido (só os azulejos; pinos e rota continuam coloridos) */
 .ent-cheia .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.95) saturate(0.45); }
@@ -2071,7 +2071,7 @@ button.ent-chip { cursor: pointer; }
 .ent-redondo-g { background: #24262c; }
 .ent-saldo { background: #0b0b0d; border: 0; color: #fff; font-size: 20px; font-weight: 800; letter-spacing: 0.2px; padding: 11px 18px 11px 22px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6); }
 .ent-chip { background: #0b0b0d; border: 0; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5); }
-.ent-chip-roxo { background: #ffc400; color: #1a1400; font-weight: 800; }
+.ent-chip-roxo { background: #7a2fd0; color: #fff; font-weight: 800; }
 .ent-chip-on { color: #3ddc97; }
 .ent-gav { background: #17181c; border-top: 0; border-radius: 22px 22px 0 0; box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.6); }
 .ent-alca-barra { background: rgba(255, 255, 255, 0.22); }
@@ -2080,18 +2080,18 @@ button.ent-chip { cursor: pointer; }
 .ent-status-linha.on::before { background: #3ddc97; box-shadow: 0 0 0 0 rgba(61, 220, 151, 0.6); animation: ent-radar 1.8s ease-out infinite; }
 @keyframes ent-radar { 0% { box-shadow: 0 0 0 0 rgba(61, 220, 151, 0.55); } 100% { box-shadow: 0 0 0 14px rgba(61, 220, 151, 0); } }
 .ent-barra { gap: 14px; padding-top: 6px; }
-.ent-pilula { background: #ffc400; color: #1a1400; font-size: 22px; font-weight: 800; min-height: 62px; box-shadow: 0 8px 22px rgba(255, 196, 0, 0.28); letter-spacing: 0.2px; }
+.ent-pilula { background: #7a2fd0; color: #fff; font-size: 22px; font-weight: 800; min-height: 62px; box-shadow: 0 8px 22px rgba(122, 47, 208, 0.45); letter-spacing: 0.2px; }
 .ent-pilula-sec { background: #2a2c33; color: #fff; box-shadow: none; }
-.ent-menu-ico { background: rgba(255, 196, 0, 0.14); color: #ffc400; }
-.ent-avatar { background: #ffc400; color: #1a1400; }
-.ent-etiqueta { background: rgba(255, 196, 0, 0.18); color: #ffd54a; }
+.ent-menu-ico { background: rgba(138, 75, 224, 0.2); color: #c9a8ff; }
+.ent-avatar { background: #7a2fd0; color: #fff; }
+.ent-etiqueta { background: rgba(138, 75, 224, 0.25); color: #c9a8ff; }
 .ent-indic { background: #22242a; }
 .ent-cartao-pend { background: #22242a; }
 .ent-oferta { background: #17181c; border-top: 0; }
-.ent-oferta-valor { color: #ffc400; font-size: 52px; }
-.ent-contagem { background: #ffc400; color: #1a1400; }
-.ent-chegou { background: #101114; border-color: #ffc400; }
-.ent .btn-primario, .ent-gav .btn-primario, .ent-oferta .btn-primario { background: #ffc400; color: #1a1400; border: 0; font-weight: 800; }
+.ent-oferta-valor { color: #c9a8ff; font-size: 52px; }
+.ent-contagem { background: #7a2fd0; color: #fff; }
+.ent-chegou { background: #101114; border-color: #7a2fd0; }
+.ent .btn-primario, .ent-gav .btn-primario, .ent-oferta .btn-primario { background: #7a2fd0; color: #fff; border: 0; font-weight: 800; }
 .ent-gav .btn-primario, .ent-oferta .btn-primario { min-height: 54px; font-size: 18px; border-radius: 14px; }
 
 /* ---- acabamento do painel do entregador ---- */
@@ -2101,21 +2101,21 @@ button.ent-chip { cursor: pointer; }
 /* você: ponto azul com radar, como app de navegação */
 .ent-cheia .marca-voce { width: 18px; height: 18px; font-size: 0; background: #2f8cff; border: 3px solid #fff; box-shadow: 0 0 0 0 rgba(47, 140, 255, 0.55), 0 2px 8px rgba(0, 0, 0, 0.6); animation: ent-radar-azul 2s ease-out infinite; }
 @keyframes ent-radar-azul { 0% { box-shadow: 0 0 0 0 rgba(47, 140, 255, 0.55), 0 2px 8px rgba(0, 0, 0, 0.6); } 100% { box-shadow: 0 0 0 26px rgba(47, 140, 255, 0), 0 2px 8px rgba(0, 0, 0, 0.6); } }
-.ent-cheia .marca-mapa-in { background: #17181c; border: 3px solid #ffc400; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6); }
+.ent-cheia .marca-mapa-in { background: #17181c; border: 3px solid #8f4be6; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6); }
 .ent-cheia .marca-mapa-in.marca-voce { background: #2f8cff; border-color: #fff; }
-.ent-cheia .marca-mapa-in.marca-moto { background: #ffc400; border-color: #17181c; }
+.ent-cheia .marca-mapa-in.marca-moto { background: #7a2fd0; border-color: #17181c; }
 /* botões laterais da barra: filtro e lista, com contador de corridas */
 .ent-barra .ent-redondo-g { width: 60px; height: 60px; border-radius: 20px; background: #24262c; border: 1px solid rgba(255, 255, 255, 0.08); }
-.ent-contador { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #ffc400; color: #1a1400; font-size: 13px; font-weight: 800; display: grid; place-items: center; border: 2px solid #17181c; }
+.ent-contador { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #7a2fd0; color: #fff; font-size: 13px; font-weight: 800; display: grid; place-items: center; border: 2px solid #17181c; }
 .ent-gav-aberta { max-height: 88dvh; }
 .ent-gav .ent-bloco, .ent-gav .cartao { background: #1e2025; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 18px; }
 .ent-gav section > strong { font-size: 18px; }
 .ent-oferta-valor::before { content: 'Ganho da corrida'; display: block; font-size: 13px; font-weight: 600; color: #a3a6ad; letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 6px; }
 
 /* ---- rota e destino da corrida no mapa do entregador ---- */
-.ent-cheia .mapa-rota { stroke: #ffc400; stroke-width: 7px; stroke-opacity: 1; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.9)); }
+.ent-cheia .mapa-rota { stroke: #a56bff; stroke-width: 7px; stroke-opacity: 1; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.9)); }
 .mapa-centro { display: none; }
 .ent-cheia .mapa-centro { display: grid; place-items: center; position: absolute; z-index: 445; right: 14px; bottom: 190px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: #1f2126; color: #fff; font-size: 26px; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55); }
 .ent-rota-info { display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 0 16px 6px; color: #fff; }
-.ent-rota-info strong { font-size: 30px; font-weight: 800; color: #ffc400; }
+.ent-rota-info strong { font-size: 30px; font-weight: 800; color: #c9a8ff; }
 .ent-rota-info span { font-size: 15px; color: #a3a6ad; }
