@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><circle cx="256" cy="256" r="250" fill="#D6407F"/><circle cx="256" cy="256" r="236" fill="none" stroke="#FFD54F" stroke-width="6"/>
+<g transform="translate(256,185) scale(1.9)"><path d="M-34,8 h68 l-10,44 h-48 z" fill="#8D5B3F"/><path d="M-20,10 v40 M-6,10 v42 M8,10 v42 M22,10 v40" stroke="#fff" stroke-width="2" opacity=".5"/>
+<path d="M-42,10 q-6,-28 22,-30 q-2,-26 20,-24 q22,-2 20,24 q28,2 22,30 z" fill="#F48FB1" stroke="#fff" stroke-width="3"/>
+<circle cx="0" cy="-54" r="9" fill="#D32F2F"/><path d="M0,-62 q6,-12 14,-14" stroke="#4E7A27" stroke-width="3" fill="none"/></g>
+<text x="256" y="365" text-anchor="middle" font-family="Georgia, 'Liberation Serif', 'DejaVu Serif', serif" font-size="41" font-weight="bold" fill="#fff">Doce Encanto</text>
+<text x="256" y="412" text-anchor="middle" font-family="Georgia, 'Liberation Serif', 'DejaVu Serif', serif" font-size="41" font-weight="bold" fill="#FFD54F">Confeitaria</text></svg>
