@@ -1,0 +1,59 @@
+{
+  "lojas": [
+    {
+      "nome": "Sabor da Vila",
+      "categoria": "Marmitaria / Prato Feito",
+      "itens": [
+        {"nome": "Prato Feito Bife Grelhado", "descricao": "Bife grelhado, arroz, feijão, batata frita e salada", "preco": 25.90, "imagem": "foto anexada (prato feito)"},
+        {"nome": "Prato Feito Frango Grelhado", "descricao": "Filé de frango, arroz, feijão, farofa e salada", "preco": 23.90, "imagem": ""},
+        {"nome": "Feijoada Completa (individual)", "descricao": "Feijão preto, carnes, arroz, couve, farofa e laranja", "preco": 34.90, "imagem": ""},
+        {"nome": "Parmegiana de Frango", "descricao": "Frango à parmegiana, arroz, batata frita e salada", "preco": 29.90, "imagem": ""},
+        {"nome": "Marmita Executiva Tilápia", "descricao": "Filé de tilápia, arroz, purê e legumes", "preco": 27.90, "imagem": ""}
+      ]
+    },
+    {
+      "nome": "Açaí da Mata",
+      "categoria": "Açaiteria",
+      "itens": [
+        {"nome": "Açaí Tropical 500 ml", "descricao": "Açaí cremoso com morango, banana e granola", "preco": 22.90, "imagem": "foto anexada (açaí)"},
+        {"nome": "Açaí 300 ml", "descricao": "Açaí com banana e leite em pó", "preco": 15.90, "imagem": ""},
+        {"nome": "Açaí 700 ml Completo", "descricao": "Açaí com 4 acompanhamentos à escolha", "preco": 32.90, "imagem": ""},
+        {"nome": "Smoothie de Açaí com Guaraná", "descricao": "Açaí batido com guaraná natural, 400 ml", "preco": 17.90, "imagem": ""},
+        {"nome": "Barca de Açaí 1 L", "descricao": "Açaí 1 litro com frutas e complementos", "preco": 44.90, "imagem": ""}
+      ]
+    },
+    {
+      "nome": "Brasa Burger House",
+      "categoria": "Hamburgueria",
+      "itens": [
+        {"nome": "Burger Clássico", "descricao": "Pão brioche, blend 160 g, queijo, alface e tomate", "preco": 28.90, "imagem": ""},
+        {"nome": "Cheddar Bacon", "descricao": "Blend 160 g, cheddar cremoso e bacon crocante", "preco": 33.90, "imagem": ""},
+        {"nome": "Duplo Smash", "descricao": "Dois smashes 90 g, queijo prato e molho da casa", "preco": 36.90, "imagem": ""},
+        {"nome": "Batata Frita com Cheddar e Bacon", "descricao": "Porção para dividir, 400 g", "preco": 24.90, "imagem": ""},
+        {"nome": "Milkshake de Chocolate 400 ml", "descricao": "Sorvete de creme com calda de chocolate", "preco": 19.90, "imagem": ""}
+      ]
+    },
+    {
+      "nome": "Forno Nobre Pizzaria",
+      "categoria": "Pizzaria",
+      "itens": [
+        {"nome": "Pizza Margherita (grande, 8 fatias)", "descricao": "Molho, mussarela, tomate e manjericão", "preco": 49.90, "imagem": ""},
+        {"nome": "Pizza Calabresa (grande)", "descricao": "Calabresa, cebola e azeitonas", "preco": 52.90, "imagem": ""},
+        {"nome": "Pizza Frango com Catupiry (grande)", "descricao": "Frango desfiado e catupiry", "preco": 56.90, "imagem": ""},
+        {"nome": "Pizza Quatro Queijos (grande)", "descricao": "Mussarela, provolone, parmesão e gorgonzola", "preco": 59.90, "imagem": ""},
+        {"nome": "Pizza Doce de Chocolate (média)", "descricao": "Chocolate ao leite com granulado", "preco": 42.90, "imagem": ""}
+      ]
+    },
+    {
+      "nome": "Doce Encanto Confeitaria",
+      "categoria": "Confeitaria e Cafeteria",
+      "itens": [
+        {"nome": "Fatia de Bolo de Cenoura com Chocolate", "descricao": "Cobertura de brigadeiro cremoso", "preco": 12.90, "imagem": ""},
+        {"nome": "Torta de Limão (fatia)", "descricao": "Base crocante, creme de limão e merengue", "preco": 14.90, "imagem": ""},
+        {"nome": "Brigadeiro Gourmet (unidade)", "descricao": "Chocolate belga, 25 g", "preco": 4.50, "imagem": ""},
+        {"nome": "Pão de Queijo (6 unidades)", "descricao": "Quentinho, receita mineira", "preco": 9.90, "imagem": ""},
+        {"nome": "Café Cappuccino 300 ml", "descricao": "Espresso, leite vaporizado e canela", "preco": 10.90, "imagem": ""}
+      ]
+    }
+  ]
+}
